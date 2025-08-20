@@ -67,6 +67,42 @@ ubc() {
     fi
 }
 
+check_network() {
+    echo "=== SSH Server Status ==="
+    sudo systemctl status sshd | head -3 || echo "SSH server not running (or not installed)"
+    
+    echo -e "=== SSH Port Listening ==="
+    sudo netstat -tlnp | grep :22 || echo "No SSH port listening"
+
+    echo -e "\n=== Authorized Keys ==="
+    if [[ -f ~/.ssh/authorized_keys ]]; then
+        ls -la ~/.ssh/authorized_keys
+        echo "Key count: $(wc -l < ~/.ssh/authorized_keys)"
+    else
+        echo "No authorized_keys file found"
+    fi
+
+    echo -e "\n=== IP Address ==="
+    echo -e "Loopback IP:"
+    echo -e "\t$(hostname) (hostname): $(hostname -i) (ip)"
+
+    echo "\nNetwork interfaces:"
+    ip addr show | grep -E "inet [0-9]" | grep -v "127.0.0.1" | while read line; do
+        interface=$(echo "$line" | awk '{print $NF}')
+        ip=$(echo "$line" | awk '{print $2}' | cut -d'/' -f1)
+        echo -e "\t$interface: $ip"
+    done 
+    
+    echo -e "\nVPN status:"
+    if ip addr show | grep -q tun; then
+        echo -e "\t✓ VPN tunnel detected:"
+        ip addr show | grep tun | grep inet | awk '{print "\t  " $2}'
+    else
+        echo -e "\t✗ No VPN tunnels detected"
+    fi
+    # echo -e "$(ip addr show | grep "192")"
+}
+
 stv() {
     if ! command -v samtools &> /dev/null; then
         echo "Samtools not available, install/active the right environment"

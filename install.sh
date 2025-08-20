@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # install.sh - Setup script for dotfiles
 # Installs these dotfiles onto a new Linux machine.
 
