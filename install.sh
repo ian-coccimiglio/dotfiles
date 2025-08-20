@@ -52,7 +52,7 @@ log_info "Installing custom scripts..."
 declare -A SCRIPTS=(
     ["find_package.py"]="scanenvs"
     ["conda_utils.py"]="condautils"
-    # Add more scripts here as you create them
+    # Add more scripts here as they are created
 )
 
 INSTALLED_COMMANDS=()
@@ -73,7 +73,6 @@ for script in "${!SCRIPTS[@]}"; do
     else
         log_warn "$script_path was not found, skipping"
     fi
-
 done
 
 # Report installed tools
@@ -86,3 +85,14 @@ if [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
 else
     log_warn "No commands were installed (no scripts found)"
 fi
+
+if [ -f "$DOTFILES_DIR/shell_exports.sh" ]; then
+    log_info "Environment exports available in exports.sh, source it in your shell config with:"
+    echo "  source $DOTFILES_DIR/shell_exports.sh"
+fi
+
+if [ -f "$DOTFILES_DIR/shell_functions.sh" ]; then
+    log_info "Shell functions available in shell_functions.sh, source it in your shell config with:"
+    echo "  source $DOTFILES_DIR/shell_functions.sh"
+fi
+
