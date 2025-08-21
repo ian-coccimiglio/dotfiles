@@ -51,7 +51,7 @@ ubc() {
 
     bw_unlock
     ubc_id="8c1a4b76-6b4f-4eb1-aac1-ae2f004dbee6"
-    local password=$(bw get password $ubc_id)
+    local password=$(bw get password "$ubc_id")
     if [[ -z "$password" ]]; then
         echo "Error: Could not retrieve password for UBC"
         return 1
@@ -76,17 +76,17 @@ check_network() {
 
     echo -e "\n=== Authorized Keys ==="
     if [[ -f ~/.ssh/authorized_keys ]]; then
-        ls -la ~/.ssh/authorized_keys
+        ls -la ~/.ssh/authorized_keys | awk '{print $NF}'
         echo "Key count: $(wc -l < ~/.ssh/authorized_keys)"
     else
         echo "No authorized_keys file found"
     fi
-
+   
     echo -e "\n=== IP Address ==="
     echo -e "Loopback IP:"
     echo -e "\t$(hostname) (hostname): $(hostname -i) (ip)"
 
-    echo "\nNetwork interfaces:"
+    echo -e "\nNetwork interfaces:"
     ip addr show | grep -E "inet [0-9]" | grep -v "127.0.0.1" | while read line; do
         interface=$(echo "$line" | awk '{print $NF}')
         ip=$(echo "$line" | awk '{print $2}' | cut -d'/' -f1)
@@ -112,7 +112,7 @@ stv() {
     fi
 }
 
-alias logoff='sudo killall openconnect; print "✅ Logged off UBCs VPN"'
+alias logoff='sudo killall openconnect; echo "✅ Logged off UBCs VPN"'
 alias secrets='load_secrets'
 alias l='ls -lah'
 alias hrep='history -100 | grep'
